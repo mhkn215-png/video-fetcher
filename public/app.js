@@ -37,11 +37,13 @@
       );
     } else {
       if (d.contentType.startsWith("video/")) {
-        result.append(el("video", { src: d.downloadUrl, controls: true, preload: "metadata" }));
+        result.append(el("video", { src: d.downloadUrl, controls: true, preload: "none" }));
       }
+      const dl = el("a", { className: "btn", href: d.downloadUrl, download: "", textContent: "הורדת הקובץ" });
+      dl.addEventListener("click", () => setStatus("success", "ההורדה התחילה. הקובץ יופיע בתיקיית ההורדות של הדפדפן."));
       body.append(
         el("p", { className: "meta", textContent: `${d.author} · ${d.contentType} · ${fmtSize(d.size)}` }),
-        el("div", { className: "actions" }, el("a", { className: "btn", href: d.downloadUrl, download: "", textContent: "הורדת הקובץ" }))
+        el("div", { className: "actions" }, dl)
       );
     }
     result.append(body);
