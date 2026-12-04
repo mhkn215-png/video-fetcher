@@ -1,0 +1,36 @@
+:root {
+  --bg: #f5f6fa; --card: #fff; --text: #1b1f2a; --muted: #5c6577; --accent: #4f46e5;
+  --ok: #0a7a43; --okbg: #e6f6ee; --err: #b42318; --errbg: #fdecea; --border: #dfe3ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #11131a; --card: #1a1d27; --text: #e8eaf2; --muted: #9aa3b8; --accent: #818cf8;
+    --ok: #4ade80; --okbg: #12301f; --err: #f87171; --errbg: #3a1717; --border: #2c3142; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, "Segoe UI", Arial, sans-serif; line-height: 1.6; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 32px 16px 48px; }
+h1 { margin: 0 0 4px; font-size: 2rem; }
+.sub { color: var(--muted); margin-top: 0; }
+form { display: flex; gap: 8px; margin: 24px 0 12px; }
+input { flex: 1; min-width: 0; padding: 14px; font-size: 1rem; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); }
+input:focus { outline: 2px solid var(--accent); }
+button, .btn { padding: 14px 22px; font-size: 1rem; font-weight: 600; border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; text-decoration: none; display: inline-block; }
+button:disabled { opacity: .6; cursor: wait; }
+.btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+#status:empty { display: none; }
+#status { padding: 12px 14px; border-radius: 10px; margin-bottom: 12px; }
+#status.loading { background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+#status.error { background: var(--errbg); color: var(--err); }
+#status.success { background: var(--okbg); color: var(--ok); }
+.spinner { display: inline-block; width: 14px; height: 14px; margin-inline-end: 8px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+#result { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+#result img, #result iframe, #result video { width: 100%; display: block; aspect-ratio: 16/9; border: 0; background: #000; }
+.body { padding: 16px; }
+.body h2 { margin: 0 0 4px; font-size: 1.15rem; word-break: break-word; }
+.meta { color: var(--muted); margin: 0 0 12px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.warn { background: var(--errbg); color: var(--err); padding: 10px 12px; border-radius: 8px; margin: 0 0 12px; }
+.note { margin-top: 28px; padding: 14px; border: 1px dashed var(--border); border-radius: 10px; color: var(--muted); font-size: .92rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 480px) { form { flex-direction: column; } }

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Fetcher</title>
+  <meta name="description" content="בדיקת קישורי YouTube והורדת וידאו מקורות חופשיים (Internet Archive, Wikimedia Commons).">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Video Fetcher</h1>
+      <p class="sub">הדביקו קישור לסרטון. קישורי YouTube מוצגים לצפייה, וקבצי וידאו חופשיים מ-Internet Archive ו-Wikimedia Commons ניתנים להורדה.</p>
+    </header>
+
+    <form id="form" novalidate>
+      <label for="url" class="sr">קישור</label>
+      <input id="url" type="url" inputmode="url" dir="ltr" autocomplete="off" placeholder="https://www.youtube.com/watch?v=... או https://archive.org/download/.../video.mp4" required>
+      <button id="go" type="submit">בדיקה</button>
+    </form>
+
+    <div id="status" role="status" aria-live="polite"></div>
+    <section id="result" hidden></section>
+
+    <aside class="note">
+      <strong>למה אין הורדה מ-YouTube?</strong>
+      הורדת סרטוני YouTube מחוץ לכלים הרשמיים מפרה את תנאי השימוש של YouTube וזכויות היוצרים של בעלי התוכן, ולכן האתר אינו מספק אותה.
+      האתר מאמת קישורי YouTube ומציג את הסרטון, ומאפשר הורדה רק ממקורות שמתירים זאת.
+    </aside>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

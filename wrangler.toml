@@ -1,0 +1,15 @@
+name = "video-fetcher"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# API routes must reach the Worker before static assets are tried.
+run_worker_first = ["/api/*"]
+
+[vars]
+# Comma-separated hosts (and their subdomains) the downloader may fetch from.
+ALLOWED_HOSTS = "archive.org,upload.wikimedia.org"
+# Maximum file size in bytes (default 1 GiB).
+MAX_DOWNLOAD_BYTES = "1073741824"
