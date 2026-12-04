@@ -38,3 +38,8 @@ npm run dev
 4. Every push to `main` runs tests and deploys (`.github/workflows/deploy.yml`). The URL is `https://video-fetcher.<your-subdomain>.workers.dev`.
 
 Manual deploy: `npx wrangler login && npm run deploy`.
+
+## YouTube Data API (optional)
+
+Set a key to show license and duration for YouTube links: `npx wrangler secret put YOUTUBE_API_KEY`
+
