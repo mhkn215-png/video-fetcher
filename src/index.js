@@ -92,12 +92,17 @@ async function handleInfo(request, env) {
       return fail(502, "UPSTREAM_ERROR", "לא ניתן להתחבר ל-YouTube כרגע.");
     }
     // Optional: official Data API v3 for license info (set with `wrangler secret put YOUTUBE_API_KEY`).
-    let license = null;
+    let license = null, duration = null;
     if (env.YOUTUBE_API_KEY) {
       try {
-        const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=status&id=${ytId}&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
-        if (r.ok) license = (await r.json()).items?.[0]?.status?.license || null;
-      } catch { /* license stays unknown */ }
+        const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=status,contentDetails&id=${ytId}&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
+        if (r.ok) {
+          const item = (await r.json()).items?.[0];
+          license = item?.status?.license || null;
+          const m = (item?.contentDetails?.duration || "").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+          if (m) { const [h, mi, s] = [m[1] || 0, m[2] || 0, m[3] || 0].map(Number); duration = h * 3600 + mi * 60 + s; }
+        }
+      } catch { /* license/duration stay unknown */ }
     }
     const isCC = license === "creativeCommon";
     const options = [
@@ -110,6 +115,7 @@ async function handleInfo(request, env) {
       ok: true,
       license: license ? (isCC ? "Creative Commons (CC BY)" : "רישיון YouTube סטנדרטי") : "לא ידוע (לא הוגדר מפתח API)",
       options,
+      durationSeconds: duration,
       source: "youtube",
       id: ytId,
       title: oembed.title,

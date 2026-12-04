@@ -32,7 +32,7 @@
         allow: "accelerometer; encrypted-media; picture-in-picture" }));
       body.append(
         el("p", { className: "meta", textContent: d.author }),
-        el("p", { className: "meta", textContent: "רישיון: " + d.license }),
+        el("p", { className: "meta", textContent: "רישיון: " + d.license + (d.durationSeconds ? ` · משך: ${Math.floor(d.durationSeconds / 60)}:${String(d.durationSeconds % 60).padStart(2, "0")}` : "") }),
         el("p", { className: "warn", textContent: d.reason }),
         el("div", { className: "actions" }, ...d.options.map((o) => el("a", { className: "btn secondary", href: o.url, target: "_blank", rel: "noopener noreferrer", textContent: o.label })))
       );
@@ -41,7 +41,32 @@
         result.append(el("video", { src: d.downloadUrl, controls: true, preload: "none" }));
       }
       const dl = el("a", { className: "btn", href: d.downloadUrl, download: "", textContent: "הורדת הקובץ" });
-      dl.addEventListener("click", () => setStatus("success", "ההורדה התחילה. הקובץ יופיע בתיקיית ההורדות של הדפדפן."));
+      dl.addEventListener("click", async (ev) => {
+        // Small/medium files: download with live progress. Large/unknown sizes: native browser download.
+        if (!d.size || d.size > 200 * 1048576) return setStatus("loading", "הבקשה נשלחה לדפדפן. ההורדה תופיע בתיקיית ההורדות.");
+        ev.preventDefault();
+        if (dl.dataset.busy) return;
+        dl.dataset.busy = "1";
+        try {
+          const res = await fetch(d.downloadUrl);
+          if (!res.ok) { let m = "ההורדה נכשלה."; try { m = (await res.json()).error.message; } catch {} throw new Error(m); }
+          const reader = res.body.getReader();
+          const chunks = []; let got = 0;
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value); got += value.length;
+            setStatus("loading", `מוריד… ${Math.min(100, Math.round((got / d.size) * 100))}%`);
+          }
+          const a = el("a", { href: URL.createObjectURL(new Blob(chunks, { type: d.contentType })), download: d.title });
+          document.body.append(a); a.click(); a.remove();
+          setStatus("success", "ההורדה הושלמה. הקובץ נשמר בתיקיית ההורדות.");
+        } catch (err) {
+          setStatus("error", err.message || "ההורדה נכשלה.");
+        } finally {
+          delete dl.dataset.busy;
+        }
+      });
       body.append(
         el("p", { className: "meta", textContent: `${d.author} · ${d.contentType} · ${fmtSize(d.size)}` }),
         el("div", { className: "actions" }, dl)
