@@ -32,8 +32,9 @@
         allow: "accelerometer; encrypted-media; picture-in-picture" }));
       body.append(
         el("p", { className: "meta", textContent: d.author }),
+        el("p", { className: "meta", textContent: "רישיון: " + d.license }),
         el("p", { className: "warn", textContent: d.reason }),
-        el("div", { className: "actions" }, el("a", { className: "btn secondary", href: d.watchUrl, target: "_blank", rel: "noopener noreferrer", textContent: "פתיחה ב-YouTube" }))
+        el("div", { className: "actions" }, ...d.options.map((o) => el("a", { className: "btn secondary", href: o.url, target: "_blank", rel: "noopener noreferrer", textContent: o.label })))
       );
     } else {
       if (d.contentType.startsWith("video/")) {

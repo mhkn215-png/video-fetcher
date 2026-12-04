@@ -91,8 +91,25 @@ async function handleInfo(request, env) {
     } catch {
       return fail(502, "UPSTREAM_ERROR", "לא ניתן להתחבר ל-YouTube כרגע.");
     }
+    // Optional: official Data API v3 for license info (set with `wrangler secret put YOUTUBE_API_KEY`).
+    let license = null;
+    if (env.YOUTUBE_API_KEY) {
+      try {
+        const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=status&id=${ytId}&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
+        if (r.ok) license = (await r.json()).items?.[0]?.status?.license || null;
+      } catch { /* license stays unknown */ }
+    }
+    const isCC = license === "creativeCommon";
+    const options = [
+      { label: "צפייה ב-YouTube", url: `https://www.youtube.com/watch?v=${ytId}` },
+      { label: "הורדה רשמית (YouTube Premium, באפליקציה)", url: "https://www.youtube.com/premium" },
+      { label: "חיפוש עותק חופשי ב-Internet Archive", url: "https://archive.org/search?query=" + encodeURIComponent(oembed.title) + "&and[]=mediatype%3A%22movies%22" },
+    ];
+    if (isCC) options.push({ label: "פנייה לבעל הערוץ לקבלת הקובץ המקורי", url: `https://www.youtube.com/watch?v=${ytId}` });
     return json({
       ok: true,
+      license: license ? (isCC ? "Creative Commons (CC BY)" : "רישיון YouTube סטנדרטי") : "לא ידוע (לא הוגדר מפתח API)",
+      options,
       source: "youtube",
       id: ytId,
       title: oembed.title,
@@ -105,6 +122,9 @@ async function handleInfo(request, env) {
     });
   }
 
+  if (YT_HOSTS.has(target.hostname.toLowerCase())) {
+    return fail(422, "YOUTUBE_NO_VIDEO", "זה קישור YouTube שאינו מצביע על סרטון בודד (למשל ערוץ או פלייליסט). הדביקו קישור לסרטון, בפורמט youtube.com/watch?v=… או youtu.be/….");
+  }
   const allowed = parseAllowedHosts(env);
   if (!isAllowedHost(target.hostname, allowed)) {
     return fail(422, "HOST_NOT_ALLOWED", `המקור ${target.hostname} אינו נתמך. מקורות נתמכים: ${allowed.join(", ")} (תוכן חופשי/ברשות הציבור), וכן קישורי YouTube לצפייה.`);
